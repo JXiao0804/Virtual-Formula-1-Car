@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inside a 2026 F1 car</title>
+<meta name="claude:search" content="An interactive 3D model of a generic 2026 Formula 1 car. Drag to turn it, look inside, take it apart, and tap glowing dots to learn what each part and sensor does in simple words. Shows moving wings, air, electricity, fuel and live data as flowing light in a dark studio. Also known as an F1 car explorer or cutaway.">
+<meta name="description" content="Turn it, open it up and tap any part to learn how a 2026 Formula 1 car works, in plain words.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<div id="stage" aria-label="3D model of the car. Drag to turn it. Use the arrow buttons if you prefer."></div>
+<div id="dots"></div>
+
+<header>
+  <h1>Inside a 2026 F1 car</h1>
+  <nav id="tabs" aria-label="What to look at">
+    <button id="tab-outside" data-tab="outside" aria-pressed="true">Outside</button>
+    <button id="tab-inside" data-tab="inside" aria-pressed="false">Inside</button>
+    <button id="tab-sensors" data-tab="sensors" aria-pressed="false">Sensors</button>
+  </nav>
+  <div class="links">
+    <button id="open-tour" class="main">Start the tour</button>
+    <button id="open-list">Find a part</button>
+    <button id="open-about">About</button>
+  </div>
+</header>
+
+<aside id="card" hidden aria-live="polite">
+  <div class="top"><h2 id="c-name" tabindex="-1"></h2><button id="c-close" class="x" aria-label="Close">Close</button></div>
+  <div class="scroll">
+    <p id="c-what"></p>
+    <h3>What it does for the car</h3><p id="c-does"></p>
+    <h3>Think of it like this</h3><p id="c-like"></p>
+    <dl id="c-facts"></dl>
+    <details id="c-more"><summary>Tell me more</summary><p id="c-tech"></p><p id="c-ref"></p></details>
+  </div>
+  <div class="foot"><button id="c-prev">Back</button><button id="c-read">Read to me</button><button id="c-next">Next</button></div>
+</aside>
+
+<section id="controls" aria-label="Controls">
+  <div class="row" id="drive" role="group" aria-label="Make it drive"><span>Make it drive</span></div>
+  <div class="row" id="flow" role="group" aria-label="Show what flows"><span>Show what flows</span></div>
+  <div class="row slide"><label for="open">Look inside</label><input id="open" type="range" min="0" max="100" value="0"></div>
+  <div class="row slide"><label for="apart">Take it apart</label><input id="apart" type="range" min="0" max="100" value="0"></div>
+</section>
+<button id="toggle-controls" aria-expanded="false" aria-controls="controls">Controls</button>
+
+<div id="pad" role="group" aria-label="Move the view">
+  <button data-turn="up" aria-label="Look from higher"><svg viewBox="0 0 24 24"><path d="M12 6l7 9H5z"/></svg></button>
+  <button data-turn="left" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M6 12l9-7v14z"/></svg></button>
+  <button data-turn="home" aria-label="Start view">Reset</button>
+  <button data-turn="right" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M18 12L9 5v14z"/></svg></button>
+  <button data-turn="down" aria-label="Look from lower"><svg viewBox="0 0 24 24"><path d="M12 18l7-9H5z"/></svg></button>
+  <button data-turn="in" aria-label="Closer"><svg viewBox="0 0 24 24"><path d="M10.5 5h3v5.500H19v3h-5.500V19h-3v-5.500H5v-3h5.500z"/></svg></button>
+  <button data-turn="out" aria-label="Further away"><svg viewBox="0 0 24 24"><path d="M5 10.500h14v3H5z"/></svg></button>
+</div>
+<div id="views" role="group" aria-label="See it from">
+  <button data-view="front">Front</button><button data-view="side">Side</button><button data-view="back">Back</button><button data-view="top">Top</button><button data-view="under">Under</button>
+</div>
+
+<p id="note" role="status"></p>
+<div id="hint"><p><b>Drag</b> to turn the car. <b>Scroll or pinch</b> to go closer. <b>Tap a dot</b> to learn about a part.</p><button id="hint-ok">Got it</button></div>
+
+<dialog id="list">
+  <div class="top"><h2>Find a part</h2><button class="x" data-close>Close</button></div>
+  <input id="find" type="search" placeholder="Type a name, like brakes" aria-label="Type a part name" autocomplete="off">
+  <div id="found" class="scroll"></div>
+</dialog>
+
+<dialog id="about">
+  <div class="top"><h2>About this car</h2><button class="x" data-close>Close</button></div>
+  <div class="scroll">
+    <p>This is a made-up car with made-up colours. It is not any real team’s car. Its size and shape follow the FIA’s 2026 rule book.</p>
+    <dl class="size">
+      <div><dt>Front wheels to back wheels</dt><dd>3.4 m</dd></div>
+      <div><dt>Width</dt><dd>1.9 m</dd></div>
+      <div><dt>Weight without fuel</dt><dd>About 768 kg</dd></div>
+      <div><dt>Power</dt><dd>About 1,000 hp</dd></div>
+    </dl>
+    <h3>What is exact and what is a good guess</h3>
+    <p>Wings, floor, wheels, tyres and the car’s outer limits use sizes from the rules. Teams keep the inside of their cars secret, so the shapes and places of inside parts and some sensors are typical, not exact.</p>
+    <p>The rules changed a few times during 2026. This model uses the February 2026 version, and the text points out later changes that matter.</p>
+    <h3>Where the facts come from</h3>
+    <ul id="sources"></ul>
+  </div>
+</dialog>
+
+<div id="load"><p>Building the car</p><progress id="bar" max="100" value="4"></progress></div>
+<noscript>This page needs JavaScript to show the 3D car.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
